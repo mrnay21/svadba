@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Шаблон приглашения — Александр и Ксения</title>
+  <style>
+    :root{
+      --bg:#efefea;
+      --paper:#ffffff;
+      --text:#1e1d1a;
+      --muted:#64625c;
+      --olive:#98a388;
+      --olive-dark:#7e8a71;
+      --line:#e6e3dc;
+      --soft:#f8f7f3;
+      --shadow:0 14px 36px rgba(0,0,0,.07);
+      --content-w:420px;
+    }
+
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;
+      background:
+        radial-gradient(circle at top left, rgba(244, 220, 224, .55), transparent 26%),
+        radial-gradient(circle at top right, rgba(217, 228, 238, .55), transparent 24%),
+        radial-gradient(circle at bottom left, rgba(223, 231, 220, .5), transparent 28%),
+        linear-gradient(180deg, #f7f4ef 0%, #f2efe8 100%);
+      color:var(--text);
+      font-family: Georgia, "Times New Roman", serif;
+      -webkit-font-smoothing:antialiased;
+      text-rendering:optimizeLegibility;
+    }
+
+    .page{
+      min-height:100vh;
+      display:flex;
+      justify-content:center;
+      padding:34px 12px 72px;
+    }
+
+    .phone{
+      width:min(100%, 640px);
+      border:none;
+      border-radius:0;
+      background:transparent;
+      box-shadow:none;
+      padding:0;
+      position:relative;
+      overflow:visible;
+    }
+
+    .dynamic-island{
+      width:150px;
+      height:34px;
+      border-radius:18px;
+      background:#0b0b0b;
+      margin:2px auto 18px;
+      position:sticky;
+      top:10px;
+      z-index:20;
+      box-shadow:0 6px 14px rgba(0,0,0,.12);
+    }
+
+    .dynamic-island::before{
+      content:"";
+      position:absolute;
+      left:15px;
+      top:10px;
+      width:10px;
+      height:10px;
+      border-radius:50%;
+      background:#d94435;
+      box-shadow:0 0 0 2px rgba(217,68,53,.16);
+    }
+
+    .screen{
+      background:linear-gradient(180deg, rgba(255,255,255,.96) 0%, rgba(252,251,247,.98) 100%);
+      border-radius:34px;
+      overflow:hidden;
+      position:relative;
+      box-shadow:0 18px 44px rgba(0,0,0,.08);
+      border:1px solid rgba(230,227,220,.9);
+    }
+
+    .hero-topbar{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      padding:14px 18px 0;
+      font-family: Arial, sans-serif;
+      font-size:14px;
+      color:#111;
+    }
+
+    .content{
+      width:var(--content-w);
+      max-width:100%;
+      margin:0 auto;
+      padding:30px 20px 36px;
+    }
+
+    .section{
+      padding:18px 0 30px;
+      text-align:center;
+      position:relative;
+    }
+
+    .section + .section{
+      border-top:1px solid rgba(230,227,220,.45);
+    }
+
+    .polaroid,
+    .main-photo,
+    .footer-polaroid{
+      background:#fff;
+      border:1px solid #eceae4;
+      box-shadow:0 6px 16px rgba(0,0,0,.05);
+    }
+
+    .polaroid{
+      width:166px;
+      padding:10px 10px 24px;
+      margin:0 auto;
+      position:relative;
+      transform:rotate(-1.5deg);
+    }
+
+    .top-pair > div:last-child .polaroid{
+      transform:rotate(1.4deg);
+    }
+
+    .polaroid.small{ width:154px; }
+
+    .polaroid .photo{
+      width:100%;
+      aspect-ratio:1/1.18;
+      background:linear-gradient(180deg, rgba(0,0,0,.08), rgba(0,0,0,.04)), linear-gradient(135deg, #b4876e, #ead4c7);
+      display:block;
+      position:relative;
+      overflow:hidden;
+    }
+
+    .polaroid .photo.real-photo,
+    .main-photo .photo.real-photo{
+      background:none;
+    }
+
+    .polaroid .photo.real-photo::before,
+    .main-photo .photo.real-photo::before{
+      display:none;
+    }
+
+    .polaroid .photo.real-photo img,
+    .main-photo .photo.real-photo img{
+      width:100%;
+      height:100%;
+      object-fit:cover;
+      display:block;
+    }
+
+    .photo.boy{
+      background:linear-gradient(180deg, rgba(0,0,0,.08), rgba(0,0,0,.04)), linear-gradient(135deg, #6f523e, #d4b799);
+    }
+
+    .photo.couple{
+      background:linear-gradient(180deg, rgba(0,0,0,.12), rgba(0,0,0,.08)), linear-gradient(135deg, #62625f, #dedbd4);
+    }
+
+    .photo::before{
+      content:"";
+      position:absolute;
+      inset:0;
+      background:radial-gradient(circle at 50% 38%, rgba(255,240,220,.9) 0 12%, transparent 13%), radial-gradient(circle at 50% 63%, rgba(247,237,230,.86) 0 22%, transparent 23%);
+      opacity:.7;
+    }
+
+    .caption{
+      position:absolute;
+      left:0;
+      right:0;
+      bottom:5px;
+      font-size:16px;
+      line-height:1;
+    }
+
+    .top-pair{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:18px;
+      align-items:start;
+      justify-items:center;
+      margin-bottom:24px;
+    }
+
+    .glyph{
+      font-family: Arial, sans-serif;
+      font-size:38px;
+      line-height:1;
+      color:#2d2d29;
+      margin-top:12px;
+      opacity:.9;
+    }
+
+    .mini-row{
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      gap:14px;
+      margin:10px 0 8px;
+      font-size:20px;
+      font-family: Arial, sans-serif;
+      letter-spacing:.02em;
+    }
+
+    .script,
+    .heading,
+    .block-title,
+    .rsvp-title{
+      font-style:italic;
+      font-weight:500;
+      letter-spacing:-.02em;
+      color:#22211e;
+    }
+
+    .script{
+      font-size:35px;
+      line-height:1.18;
+      margin:8px 0 18px;
+    }
+
+    .text{
+      font-size:18px;
+      line-height:1.72;
+      margin:0 auto;
+      max-width:346px;
+      color:#2a2925;
+    }
+
+    .text + .text{ margin-top:16px; }
+
+    .wedding-date{
+      margin:24px auto 8px;
+      font-size:25px;
+      text-transform:uppercase;
+      letter-spacing:.02em;
+    }
+
+    .date-mark{
+      display:inline-block;
+      margin-top:8px;
+      padding:3px 13px;
+      border-radius:20px;
+      background:rgba(152,163,136,.16);
+      font-style:italic;
+      font-size:21px;
+    }
+
+    .signature{
+      margin-top:14px;
+      font-size:21px;
+    }
+
+    .kids{
+      font-family: Arial, sans-serif;
+      font-size:52px;
+      margin-top:12px;
+      color:#1f1f1c;
+    }
+
+    .main-photo{
+      width:242px;
+      max-width:100%;
+      margin:0 auto 30px;
+      padding:10px;
+      transform:rotate(-1deg);
+    }
+
+    .main-photo .photo{
+      aspect-ratio:3/4;
+    }
+
+    .heading{
+      font-size:44px;
+      line-height:1.08;
+      margin:0 0 10px;
+    }
+
+    .sub{
+      font-size:14px;
+      line-height:1.55;
+      max-width:316px;
+      margin:0 auto 18px;
+      color:#4d4b46;
+    }
+
+    .timeline{
+      max-width:316px;
+      margin:0 auto;
+      text-align:left;
+      display:grid;
+      gap:13px;
+    }
+
+    .timeline-item{
+      display:grid;
+      grid-template-columns:58px 1fr;
+      gap:12px;
+      align-items:start;
+    }
+
+    .timeline-ico{
+      font-size:40px;
+      line-height:1;
+      text-align:center;
+      color:#262623;
+      filter:grayscale(1);
+    }
+
+    .timeline-line{
+      padding-top:4px;
+      border-top:1px solid #bebcb4;
+    }
+
+    .timeline-line strong{
+      display:block;
+      font-size:18px;
+      font-weight:400;
+      margin-bottom:2px;
+    }
+
+    .timeline-line span{
+      display:block;
+      font-size:13px;
+      color:#55534d;
+    }
+
+    .dress-note,
+    .rsvp-text{
+      max-width:336px;
+      margin:0 auto 18px;
+      font-size:18px;
+      line-height:1.72;
+      color:#2a2925;
+    }
+
+    .swatches{
+      display:flex;
+      justify-content:center;
+      gap:12px;
+      margin:18px 0 10px;
+      flex-wrap:wrap;
+    }
+
+    .swatch{
+      width:58px;
+      height:58px;
+      border-radius:50%;
+      border:2px solid #dddcd4;
+      box-shadow:inset -12px 0 0 rgba(255,255,255,.78), 0 3px 10px rgba(0,0,0,.04);
+    }
+
+    .dress-icons{
+      display:flex;
+      justify-content:center;
+      gap:16px;
+      font-size:42px;
+      margin-top:8px;
+      filter:grayscale(.35);
+    }
+
+    .block-title{
+      font-size:46px;
+      margin:22px 0 12px;
+      line-height:1.08;
+    }
+
+    .place{
+      margin:0 auto 26px;
+      max-width:332px;
+    }
+
+    .place-name{
+      font-size:20px;
+      line-height:1.45;
+      margin-bottom:14px;
+    }
+
+    .map-btn,
+    .submit{
+      display:inline-block;
+      min-width:210px;
+      padding:14px 22px;
+      border:none;
+      border-radius:28px;
+      background:var(--olive);
+      color:#f8f8f4;
+      text-decoration:none;
+      font-size:18px;
+      box-shadow:0 8px 16px rgba(152,163,136,.22);
+      transition:transform .25s ease, background .25s ease, box-shadow .25s ease;
+    }
+
+    .map-btn:hover,
+    .submit:hover{
+      transform:translateY(-1px);
+      background:var(--olive-dark);
+    }
+
+    .contact-buttons{
+      display:flex;
+      gap:12px;
+      justify-content:center;
+      flex-wrap:wrap;
+      margin-top:12px;
+    }
+
+    .contact-btn{
+      position:relative;
+      overflow:hidden;
+      min-width:230px;
+      padding:15px 22px;
+      border-radius:999px;
+      font-size:17px;
+      line-height:1.2;
+      transform:translateY(0) scale(1);
+      box-shadow:0 10px 22px rgba(152,163,136,.18);
+    }
+
+    .contact-btn::before{
+      content:"";
+      position:absolute;
+      inset:0;
+      background:linear-gradient(120deg, transparent 0%, rgba(255,255,255,.24) 48%, transparent 100%);
+      transform:translateX(-130%);
+      transition:transform .7s ease;
+    }
+
+    .contact-btn:hover{
+      transform:translateY(-3px) scale(1.01);
+      box-shadow:0 14px 28px rgba(152,163,136,.24);
+    }
+
+    .contact-btn:hover::before{
+      transform:translateX(130%);
+    }
+
+    .contact-btn:active{
+      transform:translateY(-1px) scale(.99);
+    }
+
+    .contact-btn.bride{
+      background:linear-gradient(135deg, #d9b8bb 0%, #cda8ad 100%);
+      box-shadow:0 10px 22px rgba(205,168,173,.24);
+    }
+
+    .contact-btn.bride:hover{
+      background:linear-gradient(135deg, #d1aab0 0%, #c39aa1 100%);
+      box-shadow:0 14px 28px rgba(205,168,173,.30);
+    }
+
+    .contact-btn.groom{
+      background:linear-gradient(135deg, #98a388 0%, #7e8a71 100%);
+      box-shadow:0 10px 22px rgba(126,138,113,.22);
+    }
+
+    .contact-btn.groom:hover{
+      background:linear-gradient(135deg, #8d997d 0%, #727e66 100%);
+      box-shadow:0 14px 28px rgba(126,138,113,.28);
+    }
+
+    .rsvp-title{
+      font-size:35px;
+      line-height:1.22;
+      max-width:342px;
+      margin:0 auto 16px;
+    }
+
+    form{
+      max-width:344px;
+      margin:0 auto;
+      text-align:left;
+    }
+
+    .group-label{
+      font-size:18px;
+      margin-bottom:10px;
+    }
+
+    .radio{
+      display:flex;
+      align-items:flex-start;
+      gap:10px;
+      margin:10px 0;
+      font-size:18px;
+      line-height:1.45;
+    }
+
+    .radio input{
+      width:23px;
+      height:23px;
+      margin-top:2px;
+      accent-color:#8f9b81;
+    }
+
+    .field-title{
+      margin-top:18px;
+      font-size:17px;
+      font-weight:700;
+    }
+
+    .field-sub{
+      font-size:13px;
+      line-height:1.45;
+      color:#605e58;
+      margin:6px 0 12px;
+    }
+
+    .input{
+      width:100%;
+      border:none;
+      border-bottom:1px solid #67655f;
+      padding:8px 2px 10px;
+      font:inherit;
+      font-size:19px;
+      background:transparent;
+      outline:none;
+    }
+
+    .submit{
+      width:100%;
+      margin-top:22px;
+      font:inherit;
+      font-size:22px;
+      cursor:pointer;
+    }
+
+    .footer-polaroid{
+      width:242px;
+      max-width:100%;
+      margin:30px auto 0;
+      padding:10px 10px 24px;
+      position:relative;
+      transform:rotate(.8deg);
+    }
+
+    .footer-polaroid .caption{
+      font-style:italic;
+      font-size:17px;
+      bottom:5px;
+    }
+
+    .scroll-hint{
+      position:fixed;
+      right:14px;
+      bottom:18px;
+      z-index:50;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      gap:8px;
+      color:#7a856e;
+      font-family: Arial, sans-serif;
+      font-size:12px;
+      text-transform:uppercase;
+      letter-spacing:.08em;
+      pointer-events:none;
+      opacity:.88;
+    }
+
+    .scroll-phone{
+      width:32px;
+      height:54px;
+      border-radius:16px;
+      border:1.5px solid #8b957f;
+      position:relative;
+      background:rgba(255,255,255,.82);
+    }
+
+    .scroll-phone::before{
+      content:"";
+      position:absolute;
+      left:50%;
+      top:9px;
+      width:6px;
+      height:6px;
+      transform:translateX(-50%);
+      border-radius:50%;
+      background:#8b957f;
+      animation:swipeDown 1.8s ease-in-out infinite;
+    }
+
+    .scroll-arrow{
+      width:10px;
+      height:10px;
+      border-right:1.5px solid #8b957f;
+      border-bottom:1.5px solid #8b957f;
+      transform:rotate(45deg);
+      animation:bob 1.8s ease-in-out infinite;
+    }
+
+    @keyframes swipeDown{
+      0%{opacity:0; transform:translate(-50%,0)}
+      20%{opacity:1}
+      80%{opacity:1}
+      100%{opacity:0; transform:translate(-50%,18px)}
+    }
+
+    @keyframes bob{
+      0%,100%{transform:rotate(45deg) translate(0,0)}
+      50%{transform:rotate(45deg) translate(4px,4px)}
+    }
+
+    @media (max-width:560px){
+      .page{padding:14px 0 36px}
+      .phone{
+        width:100%;
+        padding:0;
+      }
+      .screen{border-radius:24px}
+      .content{padding:24px 18px 34px}
+      .top-pair{gap:10px}
+      .polaroid{width:145px}
+      .script{font-size:30px}
+      .heading{font-size:38px}
+      .block-title{font-size:41px}
+      .scroll-hint{right:10px; bottom:12px}
+    }
+      .top-pair{gap:10px}
+      .polaroid{width:145px}
+      .script{font-size:30px}
+      .heading{font-size:38px}
+      .block-title{font-size:41px}
+      .scroll-hint{right:10px; bottom:12px}
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="phone">
+      <div class="screen">
+        
+        </div>
+
+        <main class="content">
+          <section class="section" id="top">
+            <div class="top-pair">
+              <div>
+                <div class="polaroid small">
+                  <div class="photo real-photo"><img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA4KCw0LCQ4NDA0QDw4RFiQXFhQUFiwgIRokNC43NjMuMjI6QVNGOj1OPjIySGJJTlZYXV5dOEVmbWVabFtYXlP/2wBDAQ8QEBYTFisXFytTWjIyg1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1P/wAARCAJYAfQDASIAAhEBAxEB/8QAGwABAAMBAQEBAAAAAAAAAAAAAAUGBwMEAgH/xAA9EAABAwMCBAMFBQcFAAAAAAABAAIDBAURBhIhMUFREyJhcYGRMkKhsdEHFCNCYnKS4fAkU5L/xAAZAQADAQEBAAAAAAAAAAAAAAACAwQBBQD/xAApEQACAgIBAgQGAwAAAAAAAAAAAQIRAwQSITFBUQUiYXGBkbETQlKRofD/2gAMAwEAAhEDEQA/AN9REQBERAEREAREQBERAEREAREQBERAEREB//Z" alt="Ксюша в детстве" /></div>
+                  <div class="caption">Ксюша</div>
+                </div>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:center;height:100%;">
+                <div class="glyph">✿</div>
+              </div>
+            </div>
+
+            <div class="mini-row">
+              <span>А + К = ❤️</span>
+            </div>
+
+            <div class="top-pair" style="margin-top:16px;">
+              <div style="display:flex;align-items:center;justify-content:center;height:100%;">
+                <div class="glyph">🚗</div>
+              </div>
+              <div>
+                <div class="polaroid small">
+                  <div class="photo real-photo"><img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA4KCw0LCQ4NDA0QDw4RFiQXFhQUFiwgIRokNC43NjMuMjI6QVNGOj1OPjIySGJJTlZYXV5dOEVmbWVabFtYXlP/2wBDAQ8QEBYTFisXFytTWjIyg1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1P/wAARCAHgAfQDASIAAhEBAxEB/8QAGwABAAMBAQEBAAAAAAAAAAAAAAUGBwMEAgH/xAA+EAABAwMCBAMFBQYHAAAAAAABAAIDBAURBhIhMUFREyJhcYGRMqGxwdEHFCNCUmJy4fAkQ1OCkqL/xAAZAQADAQEBAAAAAAAAAAAAAAACAwQBBQD/xAAqEQACAgIBAwMCBwAAAAAAAAAAAQIRAwQSITFBUQUiYXGBkbETQlKh8P/aAAwDAQACEQMRAD8A9IiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgP/2Q==" alt="Саша в детстве" /></div>
+                  <div class="caption">Саша</div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="section">
+            <div class="script">Узнали этих ребятишек?</div>
+            <p class="text">
+              Да-да, это мы! Время пролетело так быстро, представляете?
+            </p>
+            <p class="text">
+              И вот мы повзрослели и приняли решение, что пора жениться!
+              Приглашаем вас присоединиться к нашему первому семейному празднику —
+              нашей свадьбе!
+            </p>
+            <p class="text">Будем рады, если это событие вы разделите вместе с нами.</p>
+
+            <div class="wedding-date">Свадьба состоится:</div>
+            <div class="date-mark">2 августа</div>
+            <div class="signature">С любовью, Александр и Ксения!</div>
+            <div class="kids">👧🏻 🧒🏻</div>
+          </section>
+
+          <section class="section">
+            <div class="main-photo">
+              <div class="photo real-photo"><img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA4KCw0LCQ4NDA0QDw4RFiQXFhQUFiwgIRokNC43NjMuMjI6QVNGOj1OPjIySGJJTlZYXV5dOEVmbWVabFtYXlP/2wBDAQ8QEBYTFisXFytTWjIyg1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1P/wAARCAFAAfQDASIAAhEBAxEB/8QAGwABAAMBAQEBAAAAAAAAAAAAAAUGBwMEAgH/xAA7EAABAwMCBAMFBAMAAAAAAAAAAQIDBAURBhIhMUFREyJhcYGRMqGxwdEHFCNCUmJy8P/EABkBAAMBAQEAAAAAAAAAAAAAAAIDBAEABf/EACoRAAICAgIBAwMDBQAAAAAAAAABAhEDIRIxBEFRBRMiYXGBkRQyQqH/2gAMAwEAAhEDEQA/ANoiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgP/2Q==" alt="Александр и Ксения" /></div>
+            </div>
+
+            <h2 class="heading">Тайминг</h2>
+            <p class="sub">Будем рады видеть вас вовремя, чтобы спокойно разделить с нами все важные моменты этого дня</p>
+
+            <div class="timeline">
+              <div class="timeline-item">
+                <div class="timeline-ico">💍</div>
+                <div class="timeline-line">
+                  <strong>10:15 Регистрация</strong>
+                  <span>начало регистрации в ЗАГСе</span>
+                </div>
+              </div>
+              <div class="timeline-item">
+                <div class="timeline-ico">🥂</div>
+                <div class="timeline-line">
+                  <strong>15:30 Фуршет</strong>
+                  <span>сбор гостей, лёгкие закуски и общение</span>
+                </div>
+              </div>
+              <div class="timeline-item">
+                <div class="timeline-ico">🍽️</div>
+                <div class="timeline-line">
+                  <strong>16:00 Банкет</strong>
+                  <span>праздничный ужин, поздравления и танцы</span>
+                </div>
+              </div>
+              <div class="timeline-item">
+                <div class="timeline-ico">🎂</div>
+                <div class="timeline-line">
+                  <strong>21:00 Торт</strong>
+                  <span>сладкий момент вечера</span>
+                </div>
+              </div>
+              <div class="timeline-item">
+                <div class="timeline-ico">✨</div>
+                <div class="timeline-line">
+                  <strong>22:30 Завершение банкета</strong>
+                  <span>финал нашего праздника</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="section">
+            <h2 class="block-title">Дресс-код</h2>
+            <p class="dress-note">
+              Просим выбрать любые спокойные пастельные тона в одежде.
+              Избегайте ярких принтов, таких как полоски, горошек или клетка.
+              Девушек просим не использовать белый цвет в наряде — оставьте его невесте! 😊
+              Спасибо за понимание, ждем вас с теплом!
+            </p>
+
+            <div class="swatches">
+              <div class="swatch" style="background:#f3dfd7"></div>
+              <div class="swatch" style="background:#eadfd3"></div>
+              <div class="swatch" style="background:#dfe7dc"></div>
+              <div class="swatch" style="background:#d9e4ee"></div>
+              <div class="swatch" style="background:#efe7f2"></div>
+            </div>
+            <div class="dress-icons">👗 🤵‍♂️</div>
+
+            <h2 class="block-title" style="margin-top:36px;">Локации</h2>
+
+            <div class="place">
+              <div class="place-name">Дом семейных торжеств</div>
+              <a href="https://2gis.ru/krasnoyarsk/search/%D0%97%D0%90%D0%93%D0%A1%D1%8B%20%2F%20%D0%94%D0%B2%D0%BE%D1%80%D1%86%D1%8B%20%D0%B1%D1%80%D0%B0%D0%BA%D0%BE%D1%81%D0%BE%D1%87%D0%B5%D1%82%D0%B0%D0%BD%D0%B8%D1%8F/firm/985691699739212/92.886143%2C56.013109/tab/photos?m=92.899693%2C56.01673%2F13.95" class="map-btn" target="_blank" rel="noopener noreferrer">Посмотреть на карте</a>
+            </div>
+
+            <div class="place">
+              <div class="place-name">Green Park</div>
+              <a href="https://go.2gis.com/5hoML" class="map-btn" target="_blank" rel="noopener noreferrer">Посмотреть на карте</a>
+            </div>
+          </section>
+
+          <section class="section">
+            <h2 class="rsvp-title">Пожалуйста, подтвердите своё присутствие</h2>
+            <p class="rsvp-text">
+              Нам важно знать, будете ли вы с нами в этот день 🤍<br>
+              Пожалуйста, дайте ответ до <strong>01.05</strong><br>
+              любым удобным способом — по звонку или в сообщении
+            </p>
+
+            <div class="contact-buttons">
+              <a href="tel:+79135646286" class="map-btn contact-btn bride">👰 Позвонить невесте</a>
+              <a href="tel:+79832058936" class="map-btn contact-btn groom">🤵 Позвонить жениху</a>
+            </div>
+
+            <div class="footer-polaroid">
+              <div class="photo couple"></div>
+              <div class="caption">Будем ждать вас 11.06❤️</div>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+  </div>
+
+  <a href="#top" class="scroll-hint" aria-label="Листайте вниз">
+    <div class="scroll-phone"></div>
+    <div>scroll</div>
+    <div class="scroll-arrow"></div>
+  </a>
+
+  <script>
+    const hint = document.querySelector('.scroll-hint');
+    let hiddenHint = false;
+
+    window.addEventListener('scroll', () => {
+      if (!hiddenHint && window.scrollY > 160) {
+        hint.style.transition = 'opacity .35s ease';
+        hint.style.opacity = '.12';
+        hiddenHint = true;
+      }
+    }, { passive: true });
+  </script>
+</body>
+</html>
